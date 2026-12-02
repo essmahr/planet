@@ -10,7 +10,11 @@ called it done. Read only; do not edit files, do not run `planet` commands, do
 not enter plan mode.
 
 Repo: <the phase's repo>, checked out in the current directory.
-Range: <implemented_sha>..<head_sha>, PR <n>. Run
+Range: <implemented_sha>..<head_sha>, PR <n>. First run
+`git merge-base --is-ancestor <implemented_sha> <head_sha>`. If it fails, the
+branch was rebased or force-pushed: run
+`git range-diff <implemented_sha>...<head_sha>` instead of the logs below and
+categorize the commits it shows as changed or added. Otherwise run
 `git log --no-merges --stat <range>`, then `git log -p --no-merges <range>`.
 Merge commits bring in the base branch's changes, not the author's, so never
 read `git diff <range>`. If a sha is missing, run

@@ -17,7 +17,7 @@ Input from the router: `epic: <slug>`, `dir: <path>`, `phase: <N>`. Output: the 
 - Read `plan.md`'s Approach, Sequencing notes, and PR budget; this phase's entry, from its own draft body; `research/codebase.md` and any `research/phase-<N>.md`; each blocker's body, and its retro when it shipped. Nothing else from the store.
 - Measure before drafting. An oversized phase gets a proposed cut and a hand-up, never a plan document.
 - Draft from the code, and settle every decision that leaves the PR's shape alone, per `references/drafting-rules.md`. Wire an error only when a user can produce it in the UI. A legacy error prop, a schema rule, or a spec that renders the form empty is not proof; a default value or an always-set field rules it out.
-- Ask only when the code surfaces a choice `plan.md` does not settle and the answer changes the PR's shape. A question that shows the approach or the cut was wrong goes back up.
+- Ask only when the code surfaces a choice `plan.md` does not settle and the answer changes the PR's shape. Also ask, with the alternatives, before a Decision removes a link or action users have today, departs from a rule the user stated this session, or couples parts through shared context, element types, or sibling selectors. A question that shows the approach or the cut was wrong goes back up.
 - The phase body is written only by `planet proposal approve`.
 
 ## Steps

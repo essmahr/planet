@@ -21,7 +21,7 @@ Input: `epic: <slug>`, `phase: <N>`, `event: <feedback|merged|closed|stopped>`, 
 - Never post a reply, resolve a thread, or mention a comment the user has not reacted to. The only GitHub writes are `planet pr react` and the approved push.
 - Never tell the user to run a command to restart or trigger feedback.
 - A failing check is fixed only when the user asks in this session.
-- Store writes go only through `planet`; files only under `<dir>/research/`.
+- Store writes go only through `planet`; files only under `<dir>/research/` and the scratchpad.
 
 ## Steps
 
@@ -34,7 +34,7 @@ Input: `epic: <slug>`, `phase: <N>`, `event: <feedback|merged|closed|stopped>`, 
    - Already on the branch: `planet pr react <id> --add rocket --remove thumbs_up`.
    - Not actionable, or the check cannot pass: discard the attempt, `planet pr react <id> --remove thumbs_up`, and keep the reason for the report.
 7. **Takes.** For each `weigh` signal: a two or three sentence take and a recommendation, then `planet pr react <id> --remove eyes`. No edit and no commit.
-8. **Report.** Write the patch file and show the report per `references/report.md`. Failing checks come from each PR's `failed_checks`.
+8. **Report.** Write the patch file, copy it to `pr-feedback-<N>.md` in the session scratchpad, send the copy with SendUserFile, and show the report per `references/report.md`. Failing checks come from each PR's `failed_checks`.
 9. **Watch.** Start `planet watch <slug> <N>` as a background Bash task (`run_in_background: true`), adding `--skip <key>` for each key this wake could not clear: `orphan:<url>` for a draft that would not drop, `<id>:do` or `<id>:weigh` for each signal on a PR skipped for a null worktree. Return `phase <N> feedback reported` and end the turn.
 10. **Reply.** Handle the user's reply to the report per `references/report.md` (Replies).
 11. **After a push.** Per pushed commit, take its sha from the log in `references/worktree.md` (Drafts), over the range just pushed: `planet phase event <slug> <N> feedback-commit '<space-separated signal ids>' --sha <sha>`, then `planet pr react <id> --add rocket --remove thumbs_up` for each of its signals. Then `references/worktree.md` (After the push).

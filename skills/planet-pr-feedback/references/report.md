@@ -18,7 +18,7 @@
 
 **Failing checks:** lint, typecheck (not acted on)
 
-Reply `push`, `push except <name>`, `drop <name>`, or say what to change. Diffs: <patch file path>
+Reply `push`, `push except <name>`, `drop <name>`, or say what to change. Diffs: <scratchpad copy path>
 ```
 
 - Each author and location is a markdown link to the comment url.

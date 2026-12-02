@@ -35,8 +35,9 @@ blocked by this one: the old form stays until that phase; Decisions says so.
 ## A move or rename
 
 - Greps CODEOWNERS and other path-referencing config (lint overrides, tsconfig
-  paths, codegen inputs) for the old path and lists those files in the commit,
-  saying whether each rule is deleted or repointed.
+  paths, codegen inputs, non-TS loaders such as `.graphql` `#import`) for the old path and lists those files in the commit,
+  saying whether each rule is deleted or repointed. Verification runs the
+  production build.
 - A moved function's comments are reread for staleness, not ported verbatim.
 - A rename of identifiers or keys also greps the old names in string positions
   (`iconName:`, `icon=`), comments, and JSDoc, and renames locals that still

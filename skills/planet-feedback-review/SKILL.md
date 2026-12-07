@@ -5,7 +5,7 @@ user-invocable: false
 allowed-tools: Bash(planet *), Bash(git *), Bash(npm test), Bash(npm run typecheck)
 compatibility: Claude Code with the planet plugin loaded, run from the plugin repo itself.
 metadata:
-  version: 0.4.0
+  version: 0.5.0
 ---
 
 # Planet: feedback-review

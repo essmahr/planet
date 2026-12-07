@@ -9,7 +9,7 @@ filled by the CLI.
 phase: <N>
 lessons:
   - text: <one sentence, what a skill should do differently>
-    skill: planet-phase-plan | planet-implement | planet-pr-feedback | planet-scoping | planet-phasing | planet-intake | not-planet
+    skill: planet-phase-plan | planet-implement | planet-pr-feedback | planet-scoping | planet-phasing | planet-intake | planet-cli | not-planet
     apply: true | false
     repeat_of: <phase>   (only when it repeats an earlier applied lesson)
 ---

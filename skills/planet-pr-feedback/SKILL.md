@@ -29,8 +29,8 @@ Input: `epic: <slug>`, `phase: <N>`, `event: <feedback|merged|closed|stopped>`, 
 2. **Signals.** `git fetch origin`, then `planet pr signals <slug> <N> --json`. Handle only PRs whose `session` is this session. A `do` signal is a 👍; a `weigh` signal is a 👀.
 3. **Pushed.** For each `do` signal in state `pushed`: `planet pr react <id> --add rocket --remove thumbs_up`.
 4. **Orphans.** Each url in `orphans` is a draft whose 👍 was removed. Find its commit by the url and drop it, both per `references/worktree.md` (Drafts).
-5. **Worktree.** Set up the PR's `worktree` per `references/worktree.md`. A draft that does not rebase onto the moved branch is dropped. Then run `planet pr signals <slug> <N> --json` again, so 👍 signals of dropped drafts read as `open`.
-6. **Drafts.** For each `do` signal in state `open`: make the change, using `instruction` as direction when set. Run the narrowest relevant check. Stage with `git -C <worktree> add -A`, then commit with `git -C <worktree> commit -m "<one-line subject>" --trailer "Feedback: <signal url>"`. Signals that need the same change share one commit, one `--trailer` each.
+5. **Worktree.** Set up the PR's `worktree` per `references/worktree.md`. Then run `planet pr signals <slug> <N> --json` again, so 👍 signals of dropped drafts read as `open`.
+6. **Drafts.** For each `do` signal in state `open`: make the change, using `instruction` as direction when set. Run the narrowest relevant check. Stage with `git -C <worktree> add -A`, then commit with `git -C <worktree> commit -m "<one-line subject>" --trailer "Feedback: <signal url>"`. Signals that need the same change share one commit, one `--trailer` each. Before the report, run the phase's Verification suites over the drafts, snapshot tests included, and after any `lint --fix`, the formatter check.
    - Already on the branch: `planet pr react <id> --add rocket --remove thumbs_up`.
    - Not actionable, or the check cannot pass: discard the attempt, `planet pr react <id> --remove thumbs_up`, and keep the reason for the report.
 7. **Takes.** For each `weigh` signal: a two or three sentence take and a recommendation, then `planet pr react <id> --remove eyes`. No edit and no commit.
@@ -47,4 +47,3 @@ Input: `epic: <slug>`, `phase: <N>`, `event: <feedback|merged|closed|stopped>`, 
 - A `planet watch` exits with no invoke line (`already running`, `no PR owned by this session`): do nothing and say nothing.
 - No signal needs action: say so in one line, then run step 9.
 - A PR's `worktree` is null: no checkout of the phase's repo is known. Say so and skip that PR.
-- Several PRs: each has its own worktree, `head_ref`, and patch file section.

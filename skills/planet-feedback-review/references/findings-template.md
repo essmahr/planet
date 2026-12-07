@@ -20,6 +20,10 @@ Skill: `skills/<name>/SKILL.md` <section or step>.
 ```
 Budget: <words before> to <words after> of <budget>.
 
+A `planet-cli` group replaces the Skill, diff, and Budget lines with:
+CLI: `planet <command>`: <the behavior change, one sentence>.
+Spec: `test/<file>.test.ts` "<test name>", red before the change.
+
 ## Appendix
 
 ### Tested

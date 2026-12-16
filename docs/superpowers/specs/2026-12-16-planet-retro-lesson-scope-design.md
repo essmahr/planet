@@ -33,7 +33,7 @@ Retro lessons are getting more domain specific, and some of that detail has reac
 ## Approaches
 
 - **A. Raise the bar in the retro's wording.** Smallest change. Later phases lose the epic lessons they use.
-- **B. Split lessons by scope.** Picked, then simplified. The first version had separate `planet` and `epic` scopes. The retro can't judge that split reliably: it sees one phase, and lessons already read as general. A general lesson marked `epic` would never have reached the review. The two are now one scope, `keep`, and recurrence across epics decides what is general.
+- **B. Split lessons by scope.** Picked, then simplified. The first version had separate `planet` and `epic` scopes. The retro can't judge that split reliably: it sees one phase, and lessons already read as general. A general lesson marked `epic` would never have reached the review. The two are now one scope, `keep`, and recurrence across areas decides what is general.
 - **C. Stop writing lessons in retros; the review finds patterns from evidence.** Cleanest signal, biggest change, and later phases get no lessons.
 
 ## Design
@@ -83,14 +83,13 @@ This fixes two gaps. Phases that don't block each other never saw each other's l
 
 ### Feedback review
 
-The report has `scope` on each lesson. The review reads `keep` lessons and old `apply: true` ones. It starts from groups that have at least one lesson newer than the last review; older lessons still count as the second epic. It drops a group the current skill already covers. What remains leads to a skill edit only when it passes both tests:
+The report has `scope` on each lesson. The review reads `keep` lessons and old `apply: true` ones. It starts from groups that have at least one lesson newer than the last review; older lessons still count as the second epic. It drops a group the current skill already covers. What remains leads to a skill edit only when the lesson appears in two epics from different areas. An area is what the epic works on: a product surface, a library, a host, or a kind of tooling. Epics that share any of these count as one. Skill-tagged rejections follow the same rule.
 
-1. **Recurrence.** The lesson appears in two epics. Skill-tagged rejections follow the same rule.
-2. **Generality.** Rewritten without library, product, host, and component names, it still tells an unrelated epic something specific to do. The review proves this by naming a past epic outside the group's area, and the phase where the lesson would have changed something. If it can't, the group is too specific.
+The first version asked whether the lesson still said something once its names were removed, then asked for a past phase it would have changed. Neither filtered anything in testing: the first passed 97% of groups, and for the second the model made up a plausible phase from its title. The review can check areas against facts.
 
-Exceptions: a lesson the user names in the request skips both. A defect in Planet's own mechanics (commands, store, hooks, sweep prompts, hand-offs between skills), not advice on planning or building, needs two phases, not two epics.
+Exceptions: a lesson the user names in the request needs no recurrence. A defect in Planet's own mechanics (commands, store, hooks, sweep prompts, hand-offs between skills), not advice on planning or building, needs only two phases.
 
-Replacement text uses the rewritten form. The appendix lists groups waiting for a second epic and groups that failed generality. Other singletons become a count. The existing "Already covered" list stays, so a rule that exists but isn't followed is still visible.
+Replacement text leaves out every library, product, host, and component name from the source epics. The appendix lists groups waiting for a second area. Other singletons become a count. The existing "Already covered" list stays, so a rule that exists but isn't followed is still visible.
 
 ### Cleanup
 
@@ -98,7 +97,7 @@ Remove the MCP view and `breakWord` examples from `planet-phase-plan` step 5. Th
 
 ## Trade-offs
 
-- General lessons land later. "Review the branch before the PR" would have waited for a second epic.
+- General lessons land later. "Review the branch before the PR" would have waited for a second area.
 - The review has more lessons to group.
 - Some weak lessons will shape plans in their own epic. The findings document is the one place the user checks lessons, before they change a skill.
 - A lesson wrongly marked `repo` still reaches later phases but not the review.
@@ -123,7 +122,7 @@ Two borderline lessons were checked for consistency only. The 360px width lesson
 
 Limits: Claude picked the cases and wrote the expected answers, and most cases were clear ones. Some group quotes were shortened or paraphrased. The test didn't cover writing lessons from a real phase, or finding matching lessons across epics.
 
-The matching replay in `docs/superpowers/notes/2026-12-16-lesson-matching-replay.md` missed its bar. It showed the two-epic rule alone lets too many groups through, which is why the review needs a new lesson, a coverage check, and a named phase.
+The matching replay in `docs/superpowers/notes/2026-12-16-lesson-matching-replay.md` missed its bar. It showed the two-epic rule alone lets too many groups through, which is why the review needs a new lesson, a coverage check, and two areas.
 
 ## Left to the builder
 

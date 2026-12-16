@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-16-planet-retro-lesson-scope-design.md`
 
-**Skill patch:** `docs/superpowers/plans/2026-12-16-planet-retro-lesson-scope-skills.patch`
+**Skill patch:** applied, then removed. The skill commits on this branch have the final wording.
 
 ## Global Constraints
 

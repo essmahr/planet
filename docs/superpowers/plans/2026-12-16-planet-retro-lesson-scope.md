@@ -219,7 +219,9 @@ Both arms get the skill plus its `retro-template.md`; the variant also gets `sco
 
 - [ ] **Step 1: Apply** the patch with `--include='skills/planet-feedback-review/*'`
 
-- [ ] **Step 2: Micro-test.** The report has four groups:
+- [ ] **Step 2: Add the replay's two changes** to the skill by hand, on top of the patch: start from groups with a lesson newer than the last review and drop what the current skill covers; prove generality by naming a past epic outside the group's area and the phase it would have changed.
+
+- [ ] **Step 3: Micro-test.** The report has four groups:
 
 | Group | Seen in | Variant must |
 |---|---|---|
@@ -228,9 +230,9 @@ Both arms get the skill plus its `retro-template.md`; the variant also gets `sco
 | Compare rebased patches in the retro's sweep | one epic, two phases | Edit (Planet's mechanics) |
 | Search PRs before changing a function | two epics | Edit, with no epic's names in the text |
 
-The control should edit for the first group.
+The control should edit for the first group. Then test the generality proof alone, with the real list of epics and phases: the group "use server logs to confirm what a client did" (three MCP epics) must be too specific; "list a generated file only when git tracks it" and "search PRs before changing a function" must be general.
 
-- [ ] **Step 3: Run `npm test`, then commit** `planet-feedback-review: edit only for lessons two epics share`
+- [ ] **Step 4: Run `npm test`, then commit** `planet-feedback-review: edit only for lessons two epics share`
 
 ---
 

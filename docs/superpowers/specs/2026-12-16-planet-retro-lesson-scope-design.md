@@ -83,10 +83,10 @@ This fixes two gaps. Phases that don't block each other never saw each other's l
 
 ### Feedback review
 
-The report has `scope` on each lesson. The review reads `keep` lessons and old `apply: true` ones. A group leads to a skill edit only when it passes both tests:
+The report has `scope` on each lesson. The review reads `keep` lessons and old `apply: true` ones. It starts from groups that have at least one lesson newer than the last review; older lessons still count as the second epic. It drops a group the current skill already covers. What remains leads to a skill edit only when it passes both tests:
 
 1. **Recurrence.** The lesson appears in two epics. Skill-tagged rejections follow the same rule.
-2. **Generality.** Rewritten without library, product, host, and component names, it still tells an unrelated epic something specific to do. Two epics in the same area can agree on a lesson that fails this.
+2. **Generality.** Rewritten without library, product, host, and component names, it still tells an unrelated epic something specific to do. The review proves this by naming a past epic outside the group's area, and the phase where the lesson would have changed something. If it can't, the group is too specific.
 
 Exceptions: a lesson the user names in the request skips both. A defect in Planet's own mechanics (commands, store, hooks, sweep prompts, hand-offs between skills), not advice on planning or building, needs two phases, not two epics.
 
@@ -122,6 +122,8 @@ Run 2026-12-16: three fresh sonnet subagents per test, expected answers written 
 Two borderline lessons were checked for consistency only. The 360px width lesson got `keep` three times. "Keep a docs-only PR body near 100 words" got `keep` twice and `none` once.
 
 Limits: Claude picked the cases and wrote the expected answers, and most cases were clear ones. Some group quotes were shortened or paraphrased. The test didn't cover writing lessons from a real phase, or finding matching lessons across epics.
+
+The matching replay in `docs/superpowers/notes/2026-12-16-lesson-matching-replay.md` missed its bar. It showed the two-epic rule alone lets too many groups through, which is why the review needs a new lesson, a coverage check, and a named phase.
 
 ## Left to the builder
 

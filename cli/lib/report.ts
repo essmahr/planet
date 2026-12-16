@@ -47,6 +47,8 @@ export interface Rejection {
   id: number;
   step: string;
   phase: number | null;
+  /** When the rejected proposal was made, so a review can tell new rejections from old. */
+  date: string;
   feedback: string;
   comments: PlanComment[];
 }
@@ -133,7 +135,7 @@ export function buildReport(home: string, epics: string[]): FeedbackReport {
       stats.set(p.meta.step, s);
       if (p.meta.outcome === "rejected") {
         const feedback = p.meta.feedback ?? "";
-        const rejection = { epic, id: p.meta.id, step: p.meta.step, phase: p.meta.phase, feedback, comments: parseComments(feedback) };
+        const rejection = { epic, id: p.meta.id, step: p.meta.step, phase: p.meta.phase, date: p.meta.created, feedback, comments: parseComments(feedback) };
         rejections.push(rejection);
         if ((tagsByP.get(p.meta.id) ?? []).includes("skill")) skillRejections.push(rejection);
       }

@@ -109,3 +109,20 @@ test("feedback report command renders a summary", async () => {
   assert.equal(r.code, 0);
   assert.match(r.stdout, /intake\s+1\s+0\s+0\s+1\s+-/);
 });
+
+test("buildReport sends old applied lessons to the review, and dates skill rejections", () => {
+  const home = tmpHome();
+  createEpic(home, { slug: "e", title: "E", repos: ["o/r"] }, NOW);
+  newPhases(home, "e", [{ slug: "a", title: "A" }]);
+  mkdirSync(paths.retros(home, "e"), { recursive: true });
+  writeFileSync(paths.retroFile(home, "e", 1, "a"), "---\nphase: 1\nlessons:\n  - text: old yes\n    skill: planet-phase-plan\n    apply: true\n  - text: old no\n    skill: not-planet\n    apply: false\n---\nbody\n");
+  const p = createProposal(home, "e", { step: "phase-plan", phase: 1, session: SESSION, toolUse: null, planFile: null, body: "x" }, NOW);
+  markRejected(home, "e", p.meta.id, "name the spec file");
+  writeFileSync(paths.notes(home, "e"), `- proposal ${p.meta.id} · skill\n`);
+
+  const report = buildReport(home, ["e"]);
+
+  assert.deepEqual(report.lessons.map((l) => [l.text, l.review]), [["old yes", true], ["old no", false]]);
+
+  assert.equal(report.skill_rejections[0].date, NOW);
+});

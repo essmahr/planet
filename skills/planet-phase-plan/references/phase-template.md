@@ -8,7 +8,7 @@ Why this phase now, what came before and what follows, in two to four
 sentences. Link plan.md's Approach section and the research files used.
 
 Lessons applied:
-- <retro slug>: <the lesson, one line, and where in this document it shows>
+- phase <N>: <the lesson, one line, and where in this document it shows>
 
 Conventions checked:
 - <library or framework>: <what its docs or installed source say that a commit

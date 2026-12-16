@@ -5,14 +5,22 @@ import { parseFrontmatter, serializeFrontmatter } from "./frontmatter.ts";
 import { readPhase } from "./phase.ts";
 import { paths } from "./store.ts";
 
-export const RETRO_SKILLS = ["planet-intake", "planet-scoping", "planet-phasing", "planet-phase-plan", "planet-implement", "planet-pr-feedback", "planet-cli", "not-planet"] as const;
+export const RETRO_SKILLS = ["planet-intake", "planet-scoping", "planet-phasing", "planet-phase-plan", "planet-implement", "planet-pr-feedback", "planet-proposal", "planet-retro", "planet-go", "planet-cli", "not-planet"] as const;
 export type RetroSkill = (typeof RETRO_SKILLS)[number];
+
+/** The skills a new lesson can name; `not-planet` is only in retros written before scopes. */
+const KEEP_SKILLS = RETRO_SKILLS.filter((s) => s !== "not-planet");
+
+export const LESSON_SCOPES = ["keep", "repo", "none"] as const;
+export type LessonScope = (typeof LESSON_SCOPES)[number];
 
 export interface RetroLesson {
   text: string;
-  skill: RetroSkill;
-  apply: boolean;
-  /** The earlier phase of this epic whose applied lesson this one repeats; a repeat is evidence the skill text did not bind. */
+  /** Null only in retros written before scopes; those have `apply` instead. */
+  scope: LessonScope | null;
+  skill: RetroSkill | null;
+  apply: boolean | null;
+  /** The earlier phase of this epic whose lesson this one repeats; a repeat is evidence the skill text did not bind. */
   repeat_of?: number;
 }
 
@@ -40,19 +48,63 @@ function asRecord(v: unknown, what: string): Record<string, unknown> {
   return v as Record<string, unknown>;
 }
 
-export function parseLessons(v: unknown): RetroLesson[] {
+function parseSkill(v: unknown, allowed: readonly RetroSkill[], at: string): RetroSkill {
+  const skill = allowed.find((s) => s === v);
+  if (!skill) throw new Error(`${at}.skill must be one of ${allowed.join(", ")}`);
+
+  return skill;
+}
+
+function parseRepeatOf(v: unknown, at: string): Pick<RetroLesson, "repeat_of"> {
+  if (v === undefined || v === null) return {};
+  if (!Number.isInteger(v) || Number(v) < 1) throw new Error(`${at}.repeat_of must be a phase id`);
+
+  return { repeat_of: Number(v) };
+}
+
+/** Parses a retro's lessons. Retros written before scopes have `apply` instead, which only a read accepts. */
+export function parseLessons(v: unknown, opts: { requireScope?: boolean } = {}): RetroLesson[] {
   if (v === undefined || v === null) return [];
   if (!Array.isArray(v)) throw new Error("lessons must be a list");
+
   return v.map((item, i) => {
-    const o = asRecord(item, `lessons[${i}]`);
-    if (typeof o.text !== "string" || o.text.trim() === "") throw new Error(`lessons[${i}].text must be a non-empty string`);
-    if (!(RETRO_SKILLS as readonly string[]).includes(String(o.skill))) throw new Error(`lessons[${i}].skill must be one of ${RETRO_SKILLS.join(", ")}`);
-    if (typeof o.apply !== "boolean") throw new Error(`lessons[${i}].apply must be true or false`);
-    const lesson: RetroLesson = { text: o.text, skill: o.skill as RetroSkill, apply: o.apply };
-    if (o.repeat_of === undefined || o.repeat_of === null) return lesson;
-    if (!Number.isInteger(o.repeat_of) || Number(o.repeat_of) < 1) throw new Error(`lessons[${i}].repeat_of must be a phase id`);
-    return { ...lesson, repeat_of: Number(o.repeat_of) };
+    const at = `lessons[${i}]`;
+    const o = asRecord(item, at);
+    const text = o.text;
+    if (typeof text !== "string" || text.trim() === "") throw new Error(`${at}.text must be a non-empty string`);
+
+    const repeat = parseRepeatOf(o.repeat_of, at);
+    const hasScope = o.scope !== undefined && o.scope !== null;
+
+    if (!hasScope && !opts.requireScope) {
+      const skill = parseSkill(o.skill, RETRO_SKILLS, at);
+      if (typeof o.apply !== "boolean") throw new Error(`${at}.apply must be true or false`);
+
+      return { text, scope: null, skill, apply: o.apply, ...repeat };
+    }
+
+    const scope = LESSON_SCOPES.find((s) => s === o.scope);
+    if (!scope) throw new Error(`${at}.scope must be one of ${LESSON_SCOPES.join(", ")}`);
+    if (scope !== "keep") return { text, scope, skill: null, apply: null, ...repeat };
+
+    return { text, scope, skill: parseSkill(o.skill, KEEP_SKILLS, at), apply: null, ...repeat };
   });
+}
+
+/** Whether later phases of the same epic should see this lesson. */
+export function reachesPhases(lesson: RetroLesson): boolean {
+  return lesson.scope === "repo" || reachesReview(lesson);
+}
+
+/** Whether the feedback review should see this lesson. */
+export function reachesReview(lesson: RetroLesson): boolean {
+  if (lesson.scope === null) return lesson.apply === true;
+
+  return lesson.scope === "keep";
+}
+
+function withoutNulls(lesson: RetroLesson): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(lesson).filter(([, value]) => value !== null));
 }
 
 /** Writes a retro from a drafted file: the draft's frontmatter must carry `phase` matching `id` and valid `lessons`; everything else is filled from the store. */
@@ -61,7 +113,7 @@ export function writeRetro(home: string, epic: string, id: number, draft: string
   const { data, body } = parseFrontmatter(draft);
   const o = asRecord(data, "retro frontmatter");
   if (Number(o.phase) !== id) throw new Error(`retro frontmatter phase must be ${id}`);
-  const lessons = parseLessons(o.lessons);
+  const lessons = parseLessons(o.lessons, { requireScope: true });
   const implemented = listEvents(home, epic, id).filter((e) => e.kind === "implemented" && e.sha);
   const meta: RetroMeta = {
     phase: id,
@@ -74,7 +126,7 @@ export function writeRetro(home: string, epic: string, id: number, draft: string
   mkdirSync(paths.retros(home, epic), { recursive: true });
   const path = paths.retroFile(home, epic, id, phase.meta.slug);
   const normalizedBody = body.endsWith("\n") ? body : `${body}\n`;
-  writeFileSync(path, serializeFrontmatter({ ...meta }, normalizedBody));
+  writeFileSync(path, serializeFrontmatter({ ...meta, lessons: lessons.map(withoutNulls) }, normalizedBody));
   return { meta, body: normalizedBody, path };
 }
 

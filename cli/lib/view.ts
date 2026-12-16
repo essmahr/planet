@@ -6,13 +6,14 @@ import { isLegacy, readyLists, unshippedBlockers } from "./graph.ts";
 import { milestoneStatus } from "./milestone.ts";
 import { listPhases, phaseRepo } from "./phase.ts";
 import { listProposals } from "./proposal.ts";
-import { listRetros } from "./retro.ts";
-import type { RetroSkill } from "./retro.ts";
+import { listRetros, reachesPhases } from "./retro.ts";
+import type { LessonScope, RetroSkill } from "./retro.ts";
 import { paths } from "./store.ts";
 
 export interface EpicLesson {
   phase: number;
-  skill: RetroSkill;
+  scope: LessonScope | null;
+  skill: RetroSkill | null;
   text: string;
 }
 
@@ -75,9 +76,9 @@ function lastApprovedStep(home: string, slug: string): Step | null {
   return approved.length ? (approved[approved.length - 1].meta.step as Step) : null;
 }
 
-/** Every lesson marked apply across the epic's retros, in phase order, so a later phase-plan can apply all of them. */
+/** Every lesson from the epic's retros that later phases should see, in phase order. */
 export function epicLessons(home: string, slug: string): EpicLesson[] {
-  return listRetros(home, slug).flatMap((r) => r.meta.lessons.filter((l) => l.apply).map((l) => ({ phase: r.meta.phase, skill: l.skill, text: l.text })));
+  return listRetros(home, slug).flatMap((r) => r.meta.lessons.filter(reachesPhases).map((l) => ({ phase: r.meta.phase, scope: l.scope, skill: l.skill, text: l.text })));
 }
 
 function graphFields(home: string, epic: Epic, metas: PhaseMeta[]) {

@@ -2,7 +2,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { listEvents } from "./events.ts";
 import { listProposals } from "./proposal.ts";
-import { listRetros } from "./retro.ts";
+import { listRetros, reachesReview } from "./retro.ts";
+import type { LessonScope, RetroSkill } from "./retro.ts";
 import { paths } from "./store.ts";
 
 export interface PlanComment {
@@ -54,9 +55,14 @@ export interface LessonRow {
   epic: string;
   phase: number;
   text: string;
-  skill: string;
-  apply: boolean;
+  scope: LessonScope | null;
+  skill: RetroSkill | null;
+  apply: boolean | null;
+  /** Whether the feedback review should consider it. */
+  review: boolean;
   repeat_of: number | null;
+  /** When the retro was written, so a review can tell new lessons from old. */
+  written: string;
   path: string;
 }
 
@@ -143,7 +149,7 @@ export function buildReport(home: string, epics: string[]): FeedbackReport {
     }
     for (const e of listEvents(home, epic)) events[e.kind] = (events[e.kind] ?? 0) + 1;
     for (const r of listRetros(home, epic)) {
-      for (const l of r.meta.lessons) lessons.push({ epic, phase: r.meta.phase, text: l.text, skill: l.skill, apply: l.apply, repeat_of: l.repeat_of ?? null, path: r.path });
+      for (const l of r.meta.lessons) lessons.push({ epic, phase: r.meta.phase, text: l.text, scope: l.scope, skill: l.skill, apply: l.apply, review: reachesReview(l), repeat_of: l.repeat_of ?? null, written: r.meta.written, path: r.path });
     }
   }
   for (const s of stats.values()) s.proposals_per_approval = s.approved ? s.proposals / s.approved : null;

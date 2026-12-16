@@ -26,7 +26,7 @@ export interface RetroInputs {
   prompts: { ts: string; kind: "implementation" | "planning" | "review"; text: string }[];
   loop_commits: { sha: string; items: string[] }[];
 
-  /** Applied lessons from this epic's earlier retros, so a recurring one is recorded as a repeat rather than reworded. */
+  /** Lessons later phases should see from this epic's earlier retros, so a recurring one is recorded as a repeat rather than reworded. */
   prior_lessons: EpicLesson[];
 }
 

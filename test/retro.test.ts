@@ -8,7 +8,7 @@ import { createEpic } from "../cli/lib/epic.ts";
 import { appendEvent, listEvents } from "../cli/lib/events.ts";
 import { linkPrs } from "../cli/lib/link.ts";
 import { newPhases, readPhase, writePhase } from "../cli/lib/phase.ts";
-import { listRetros, parseLessons, retroFileName, writeRetro } from "../cli/lib/retro.ts";
+import { listRetros, parseLessons, reachesPhases, reachesReview, retroFileName, writeRetro } from "../cli/lib/retro.ts";
 import { paths } from "../cli/lib/store.ts";
 import type { PrFeedback } from "../cli/lib/gh.ts";
 import type { RetroInputs } from "../cli/commands/retro.ts";
@@ -78,9 +78,9 @@ test("retro inputs reports gh_unavailable with empty pr data when gh is offline"
 test("retro write validates frontmatter, writes the file, appends the reviewed event", async () => {
   const home = setup();
   const draft = join(tmpdir(), `retro-${Date.now()}.md`);
-  writeFileSync(draft, ["---", "phase: 1", "lessons:", "  - text: name the test file in the plan", "    skill: planet-phase-plan", "    apply: true", "  - text: one-off rename", "    skill: not-planet", "    apply: false", "  - text: let a draft phase change kind", "    skill: planet-cli", "    apply: true", "---", "# Retro: phase 1", "", "## Blocks", "none", ""].join("\n"));
+  writeFileSync(draft, ["---", "phase: 1", "lessons:", "  - text: name the test file in the plan", "    skill: planet-phase-plan", "    scope: keep", "  - text: one-off rename", "    skill: not-planet", "    scope: none", "  - text: let a draft phase change kind", "    skill: planet-cli", "    scope: keep", "---", "# Retro: phase 1", "", "## Blocks", "none", ""].join("\n"));
   const bad = join(tmpdir(), `retro-bad-${Date.now()}.md`);
-  writeFileSync(bad, "---\nphase: 1\nlessons:\n  - text: x\n    skill: planet-nope\n    apply: true\n---\nbody\n");
+  writeFileSync(bad, "---\nphase: 1\nlessons:\n  - text: x\n    skill: planet-nope\n    scope: keep\n---\nbody\n");
   const rb = await run(["retro", "write", "e", "1", "--file", bad], ctx(home));
   assert.equal(rb.code, 1);
   assert.match(rb.stderr, /skill must be one of/);
@@ -97,7 +97,7 @@ test("retro write validates frontmatter, writes the file, appends the reviewed e
   assert.equal(retros.length, 1);
   assert.equal(retros[0].meta.lessons.length, 3);
   assert.equal(retros[0].meta.lessons[2].skill, "planet-cli");
-  assert.equal(retros[0].meta.lessons[0].apply, true);
+  assert.equal(retros[0].meta.lessons[0].scope, "keep");
   assert.deepEqual(listEvents(home, "e", 1).map((e) => e.kind), ["reviewed"]);
   assert.equal(readPhase(home, "e", 1).meta.status, statusBefore);
 });
@@ -105,17 +105,17 @@ test("retro write validates frontmatter, writes the file, appends the reviewed e
 test("retro inputs lists earlier applied lessons, and a lesson can record which phase it repeats", async () => {
   const home = setup();
   newPhases(home, "e", [{ slug: "b", title: "B" }]);
-  writeRetro(home, "e", 1, "---\nphase: 1\nlessons:\n  - text: grep comments when removing a call\n    skill: planet-phase-plan\n    apply: true\n  - text: taste\n    skill: not-planet\n    apply: false\n---\nbody\n", NOW, null);
+  writeRetro(home, "e", 1, "---\nphase: 1\nlessons:\n  - text: grep comments when removing a call\n    skill: planet-phase-plan\n    scope: keep\n  - text: taste\n    skill: not-planet\n    scope: none\n---\nbody\n", NOW, null);
   const r = await run(["retro", "inputs", "e", "2", "--json"], ctx(home, { gh: fakeGh({}, {}, true) }));
   assert.equal(r.code, 0);
-  assert.deepEqual((r.json as { prior_lessons: unknown }).prior_lessons, [{ phase: 1, skill: "planet-phase-plan", text: "grep comments when removing a call" }]);
+  assert.deepEqual((r.json as { prior_lessons: unknown }).prior_lessons, [{ phase: 1, scope: "keep", skill: "planet-phase-plan", text: "grep comments when removing a call" }]);
   const own = await run(["retro", "inputs", "e", "1", "--json"], ctx(home, { gh: fakeGh({}, {}, true) }));
   assert.deepEqual((own.json as { prior_lessons: unknown }).prior_lessons, [], "a phase's own lessons are not prior");
-  const repeat = writeRetro(home, "e", 2, "---\nphase: 2\nlessons:\n  - text: grep comments when removing a call\n    skill: planet-phase-plan\n    apply: true\n    repeat_of: 1\n---\nbody\n", NOW, null);
+  const repeat = writeRetro(home, "e", 2, "---\nphase: 2\nlessons:\n  - text: grep comments when removing a call\n    skill: planet-phase-plan\n    scope: keep\n    repeat_of: 1\n---\nbody\n", NOW, null);
   assert.equal(repeat.meta.lessons[0].repeat_of, 1);
   assert.equal(listRetros(home, "e")[1].meta.lessons[0].repeat_of, 1, "repeat_of survives the round trip");
   assert.equal(listRetros(home, "e")[0].meta.lessons[0].repeat_of, undefined);
-  assert.throws(() => writeRetro(home, "e", 2, "---\nphase: 2\nlessons:\n  - text: x\n    skill: planet-phase-plan\n    apply: true\n    repeat_of: one\n---\nbody\n", NOW, null), /repeat_of must be a phase id/);
+  assert.throws(() => writeRetro(home, "e", 2, "---\nphase: 2\nlessons:\n  - text: x\n    skill: planet-phase-plan\n    scope: keep\n    repeat_of: one\n---\nbody\n", NOW, null), /repeat_of must be a phase id/);
 });
 
 test("retro write falls back to the draft's frontmatter head_sha when --head is omitted", async () => {
@@ -162,4 +162,77 @@ test("prompt kind is passed through and defaults to implementation for old lines
 
 test("lessons may target planet-pr-feedback", () => {
   assert.equal(parseLessons([{ text: "t", skill: "planet-pr-feedback", apply: true }])[0].skill, "planet-pr-feedback");
+});
+
+test("a lesson's scope decides who reads it, and old lessons go by apply", () => {
+  const lessons = parseLessons([
+    { text: "a", scope: "keep", skill: "planet-retro" },
+    { text: "b", scope: "repo", skill: "planet-implement" },
+    { text: "c", scope: "none" },
+    { text: "d", skill: "planet-phase-plan", apply: true },
+    { text: "e", skill: "not-planet", apply: false },
+  ]);
+
+  assert.deepEqual(lessons.map(reachesPhases), [true, true, false, true, false]);
+  assert.deepEqual(lessons.map(reachesReview), [true, false, false, true, false]);
+
+  assert.deepEqual(lessons[1], { text: "b", scope: "repo", skill: null, apply: null });
+  assert.deepEqual(lessons[3], { text: "d", scope: null, skill: "planet-phase-plan", apply: true });
+});
+
+test("a keep lesson names a Planet skill", () => {
+  assert.throws(() => parseLessons([{ text: "a", scope: "keep" }]), /lessons\[0\]\.skill must be one of/);
+  assert.throws(() => parseLessons([{ text: "a", scope: "keep", skill: "not-planet" }]), /lessons\[0\]\.skill must be one of/);
+  assert.throws(() => parseLessons([{ text: "a", scope: "epic", skill: "planet-go" }]), /lessons\[0\]\.scope must be one of keep, repo, none/);
+});
+
+test("retro write refuses a draft with only apply", async () => {
+  const home = setup();
+  const draft = join(tmpdir(), `retro-old-${Date.now()}.md`);
+  writeFileSync(draft, "---\nphase: 1\nlessons:\n  - text: x\n    skill: planet-phase-plan\n    apply: true\n---\nbody\n");
+
+  const r = await run(["retro", "write", "e", "1", "--file", draft], ctx(home));
+
+  assert.equal(r.code, 1);
+  assert.match(r.stderr, /scope must be one of keep, repo, none/);
+
+  assert.deepEqual(listRetros(home, "e"), []);
+});
+
+test("correcting a scope keeps head_sha and the phase status", async () => {
+  const home = setup();
+  const draft = join(tmpdir(), `retro-fix-${Date.now()}.md`);
+  writeFileSync(draft, "---\nphase: 1\nlessons:\n  - text: use the Field wrapper\n    scope: keep\n    skill: planet-phase-plan\n---\nbody\n");
+  await run(["retro", "write", "e", "1", "--file", draft, "--head", "h1"], ctx(home));
+  const phase = readPhase(home, "e", 1);
+  phase.meta.status = "reviewed";
+  writePhase(phase);
+
+  const file = paths.retroFile(home, "e", 1, "a");
+  writeFileSync(draft, readFileSync(file, "utf8").replace("scope: keep", "scope: repo"));
+  const r = await run(["retro", "write", "e", "1", "--file", draft], ctx(home));
+
+  assert.equal(r.code, 0);
+
+  const [retro] = listRetros(home, "e");
+
+  assert.equal(retro.meta.head_sha, "h1");
+  assert.equal(retro.meta.lessons[0].scope, "repo");
+
+  assert.equal(readPhase(home, "e", 1).meta.status, "reviewed");
+
+  const lessons = readFileSync(file, "utf8").split("lessons:")[1].split("written:")[0];
+
+  assert.doesNotMatch(lessons, /apply:|skill:|null/);
+});
+
+test("retro inputs include applied lessons from retros written before scopes", async () => {
+  const home = setup();
+  newPhases(home, "e", [{ slug: "b", title: "B" }]);
+  mkdirSync(paths.retros(home, "e"), { recursive: true });
+  writeFileSync(paths.retroFile(home, "e", 1, "a"), "---\nphase: 1\nlessons:\n  - text: name the spec file\n    skill: planet-phase-plan\n    apply: true\n  - text: taste\n    skill: not-planet\n    apply: false\n---\nbody\n");
+
+  const r = await run(["retro", "inputs", "e", "2", "--json"], ctx(home, { gh: fakeGh({}, {}, true) }));
+
+  assert.deepEqual((r.json as RetroInputs).prior_lessons, [{ phase: 1, scope: null, skill: "planet-phase-plan", text: "name the spec file" }]);
 });

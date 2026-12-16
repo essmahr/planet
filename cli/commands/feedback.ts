@@ -17,10 +17,10 @@ export const feedbackCommand: Command = async (args, ctx) => {
   const tags = Object.entries(report.tags).map(([t, n]) => `${t}=${n}`).join(" ") || "none";
   const prompts = Object.entries(report.prompts).map(([k, n]) => `${k}=${n}`).join(" ") || "none";
   const events = Object.entries(report.events).map(([k, n]) => `${k}=${n}`).join(" ") || "none";
-  const applyCount = report.lessons.filter((l) => l.apply).length;
+  const reviewCount = report.lessons.filter((l) => l.review).length;
   const lastReview = report.reviews.length ? ` (last ${report.reviews[report.reviews.length - 1].date})` : "";
   return {
     json: report,
-    text: `${table}\n\nrejections: ${report.rejections.length}\ntags: ${tags}\nprompts: ${prompts}\nlessons: ${applyCount} to apply, ${report.lessons.length} total\nskill rejections: ${report.skill_rejections.length}\nevents: ${events}\nreviews: ${report.reviews.length}${lastReview}`,
+    text: `${table}\n\nrejections: ${report.rejections.length}\ntags: ${tags}\nprompts: ${prompts}\nlessons: ${reviewCount} to review, ${report.lessons.length} total\nskill rejections: ${report.skill_rejections.length}\nevents: ${events}\nreviews: ${report.reviews.length}${lastReview}`,
   };
 };

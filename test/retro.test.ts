@@ -263,3 +263,20 @@ test("retro inputs include lessons from later phases that were reviewed first", 
 
   assert.deepEqual((r.json as RetroInputs).prior_lessons.map((l) => l.text), ["from phase three"]);
 });
+
+test("a rewrite keeps the written date unless the review gains a lesson", () => {
+  const home = setup();
+  const draft = (...lessons: string[]) => `---\nphase: 1\nlessons:\n${lessons.join("")}---\nbody\n`;
+  const keep = (text: string) => `  - text: ${text}\n    scope: keep\n    skill: planet-phase-plan\n`;
+  const none = (text: string) => `  - text: ${text}\n    scope: none\n`;
+  const written = () => listRetros(home, "e")[0].meta.written;
+  writeRetro(home, "e", 1, draft(keep("a"), keep("b"), none("c")), NOW, null);
+
+  writeRetro(home, "e", 1, draft(keep("a"), none("b"), none("c")), LATER, null);
+
+  assert.equal(written(), NOW);
+
+  writeRetro(home, "e", 1, draft(keep("a"), none("b"), keep("c")), LATER, null);
+
+  assert.equal(written(), LATER);
+});

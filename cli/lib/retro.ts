@@ -107,6 +107,13 @@ function withoutNulls(lesson: RetroLesson): Record<string, unknown> {
   return Object.fromEntries(Object.entries(lesson).filter(([, value]) => value !== null));
 }
 
+/** Whether a rewrite gives the feedback review a lesson it hasn't seen. If not, the retro keeps its date, so old lessons don't look new. */
+function reviewGainsLesson(stored: RetroLesson[], drafted: RetroLesson[]): boolean {
+  const seen = new Set(stored.filter(reachesReview).map((l) => l.text));
+
+  return drafted.some((l) => reachesReview(l) && !seen.has(l.text));
+}
+
 /** Writes a retro from a drafted file: the draft's frontmatter must carry `phase` matching `id` and valid `lessons`; everything else is filled from the store. */
 export function writeRetro(home: string, epic: string, id: number, draft: string, now: string, headSha: string | null): Retro {
   const phase = readPhase(home, epic, id);
@@ -123,7 +130,7 @@ export function writeRetro(home: string, epic: string, id: number, draft: string
     implemented_sha: implemented.length ? implemented[implemented.length - 1].sha : null,
     head_sha: headSha ?? draftHead ?? stored?.meta.head_sha ?? null,
     lessons,
-    written: now,
+    written: stored && !reviewGainsLesson(stored.meta.lessons, lessons) ? stored.meta.written : now,
   };
   mkdirSync(paths.retros(home, epic), { recursive: true });
   const path = paths.retroFile(home, epic, id, phase.meta.slug);

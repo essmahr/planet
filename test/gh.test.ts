@@ -49,7 +49,7 @@ test("reviewAuthor falls back to unknown for a null author", () => {
 
 test("parseFeedback maps ids, timestamps, conversation comments, state, and the pr author", () => {
   const f = parseFeedback("https://github.com/o/r/pull/7", {
-    state: "OPEN", author: { login: "me" }, headRefName: "me/x", headRefOid: "sha1",
+    state: "OPEN", mergedAt: null, author: { login: "me" }, headRefName: "me/x", headRefOid: "sha1",
     reviews: { nodes: [{ id: "R1", url: "u/r1", createdAt: "2026-11-01T00:00:00Z", author: { login: "ana" }, state: "COMMENTED", body: "hm", reactionGroups: [] }] },
     reviewThreads: { nodes: [{ isResolved: false, comments: { nodes: [{ id: "C1", url: "u/c1", createdAt: "2026-11-01T00:01:00Z", author: null, path: "a.ts", line: 3, body: "x", reactionGroups: [] }] } }] },
     comments: { nodes: [{ id: "I1", url: "u/i1", createdAt: "2026-11-01T00:02:00Z", author: { login: "bob" }, body: "top", reactionGroups: [] }] },
@@ -69,7 +69,7 @@ function threadFeedback(reactionGroups: { content: string; viewerHasReacted: boo
   const node = (id: string, login: string, body: string, groups: typeof reactionGroups = []) =>
     ({ id, url: `u/${id}`, createdAt: "2026-11-01T00:00:00Z", author: { login }, path: "a.ts", line: 3, body, reactionGroups: groups });
   return parseFeedback("https://github.com/o/r/pull/7", {
-    state: "OPEN", author: { login: "me" }, headRefName: "me/x", headRefOid: "sha1",
+    state: "OPEN", mergedAt: null, author: { login: "me" }, headRefName: "me/x", headRefOid: "sha1",
     reviews: { nodes: [] },
     reviewThreads: { nodes: [{ isResolved: false, comments: { nodes: [
       node("C1", "ana", "rename", reactionGroups),
@@ -97,6 +97,16 @@ test("viewer_reply is the viewer's last later comment in the thread", () => {
   assert.equal(f.comments[0].viewer_reply, "and export it");
   assert.equal(f.comments[2].viewer_reply, "and export it");
   assert.equal(f.comments[3].viewer_reply, null);
+});
+
+test("parseFeedback maps the merge time", () => {
+  const f = parseFeedback("https://github.com/o/r/pull/7", {
+    state: "MERGED", mergedAt: "2026-11-02T00:00:00Z", author: { login: "me" }, headRefName: "me/x", headRefOid: "sha1",
+    reviews: { nodes: [] }, reviewThreads: { nodes: [] }, comments: { nodes: [] }, commits: { nodes: [] },
+  }, "me");
+
+  assert.equal(f.state, "merged");
+  assert.equal(f.merged_at, "2026-11-02T00:00:00Z");
 });
 
 test("parseFeedback reports the viewer login", () => assert.equal(threadFeedback([]).viewer, "me"));

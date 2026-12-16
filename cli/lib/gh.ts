@@ -61,6 +61,7 @@ export interface PrCheck {
 export interface PrFeedback {
   url: string;
   state: PrState;
+  merged_at: string | null;
   author: string;
   viewer: string;
   head_ref: string;
@@ -123,6 +124,7 @@ export interface GraphqlReactionGroup {
 
 export interface GraphqlFeedback {
   state: "OPEN" | "MERGED" | "CLOSED";
+  mergedAt: string | null;
   author: { login: string } | null;
   headRefName: string;
   headRefOid: string;
@@ -176,6 +178,7 @@ export function parseFeedback(url: string, pr: GraphqlFeedback, viewer: string):
   return {
     url,
     state: pr.state.toLowerCase() as PrState,
+    merged_at: pr.mergedAt,
     author: reviewAuthor(pr.author),
     viewer,
     head_ref: pr.headRefName,
@@ -211,7 +214,7 @@ export function realGh(): Gh {
     },
     async prFeedback(url, opts) {
       const query = `query { viewer { login } resource(url: ${JSON.stringify(url)}) { ... on PullRequest {
-        state author { login } headRefName headRefOid
+        state mergedAt author { login } headRefName headRefOid
         reviews(last: 50) { nodes { id url createdAt author { login } state body reactionGroups { content viewerHasReacted } } }
         reviewThreads(last: 100) { nodes { isResolved comments(first: 50) { nodes { id url createdAt author { login } path line body reactionGroups { content viewerHasReacted } } } } }
         comments(last: 100) { nodes { id url createdAt author { login } body reactionGroups { content viewerHasReacted } } }

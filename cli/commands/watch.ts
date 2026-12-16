@@ -5,6 +5,7 @@ import { need, needInt, optList, optString, parse } from "../lib/args.ts";
 import type { PrFeedback } from "../lib/gh.ts";
 import { readPhase } from "../lib/phase.ts";
 import { openKeys } from "../lib/signals.ts";
+import { savePrStates } from "../lib/sync.ts";
 import type { PrRef } from "../schema/types.ts";
 import { phaseCheckout, prSignalsFor } from "./pr.ts";
 import { paths } from "../lib/store.ts";
@@ -103,6 +104,13 @@ async function poll(epic: string, id: number, session: string | null, skip: Set<
   const decide = (fetched: [PrRef, PrFeedback][]): CommandResult | null => {
     const open = fetched.filter(([, f]) => f.state === "open");
     if (!open.length) {
+      // The prompt hook restarts the watcher for any PR the store still has as open.
+      try {
+        savePrStates(ctx.home, epic, id, fetched.map(([ref, f]) => ({ url: ref.url, state: f.state, merged_at: f.merged_at })), ctx.now());
+      } catch (err) {
+        return storeStop(epic, id, err);
+      }
+
       const event = fetched.some(([, f]) => f.state === "merged") ? "merged" : "closed";
       return finish(epic, id, event, [`phase ${id}: ${event}`]);
     }

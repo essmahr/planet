@@ -10,6 +10,7 @@ const PR = "https://github.com/o/r/pull/7";
 const FEEDBACK: PrFeedback = {
   url: PR,
   state: "open",
+  merged_at: null,
   author: "me",
   viewer: "me",
   head_ref: "me/x",

@@ -17,7 +17,7 @@ export function tmpHome(): string {
 }
 
 export const PR = "https://github.com/o/r/pull/7";
-export const BASE: PrFeedback = { url: PR, state: "open", author: "me", viewer: "me", head_ref: "me/x", head_sha: "sha1", reviews: [], comments: [], conversation: [], failed_checks: [] };
+export const BASE: PrFeedback = { url: PR, state: "open", merged_at: null, author: "me", viewer: "me", head_ref: "me/x", head_sha: "sha1", reviews: [], comments: [], conversation: [], failed_checks: [] };
 export const LINT: PrCheck = { name: "lint", state: "FAILURE", url: "u/lint" };
 
 export const review = (id: string, author: string, body: string): PrReview => ({ id, author, state: "COMMENTED", body, created_at: NOW, url: `u/${id}`, viewer_reactions: [] });

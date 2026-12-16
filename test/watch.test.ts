@@ -4,12 +4,14 @@ import { BASE, LINT, NOW, PR, SESSION, comment, ctx, fakeGh, run, tmpHome } from
 import type { PrFeedback, Reaction } from "../cli/lib/gh.ts";
 import { GhUnavailable } from "../cli/lib/gh.ts";
 import { worktreePath } from "../cli/lib/drafts.ts";
-import { createEpic } from "../cli/lib/epic.ts";
+import { createEpic, readEpic } from "../cli/lib/epic.ts";
+import { touchEpic } from "../cli/lib/lifecycle.ts";
 import { linkPrs } from "../cli/lib/link.ts";
 import { ownPrs } from "../cli/lib/owner.ts";
-import { newPhases } from "../cli/lib/phase.ts";
+import { newPhases, readPhase, writePhase } from "../cli/lib/phase.ts";
 import { recordCheckout } from "../cli/lib/repos.ts";
-import { paths } from "../cli/lib/store.ts";
+import { git as storeGit, paths } from "../cli/lib/store.ts";
+import { watcherNote } from "../cli/lib/watcher-note.ts";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -309,4 +311,60 @@ test("a watcher whose PR moved to another session mid-run exits quietly", async 
   const r = await run(["watch", "e", "1", "--max-polls", "5"], ctx(home, { gh, sleep }));
   assert.equal(r.stdout, "phase 1: no PR owned by this session\n");
   assert.equal(gh.calls.length, 1);
+});
+
+test("a merge is saved before the watcher exits, so the prompt hook does not restart it", async () => {
+  const home = setup();
+  const gh = fakeGh({}, {}, false, undefined, { [PR]: { ...BASE, state: "merged", merged_at: NOW } });
+  const c = ctx(home, { gh });
+  assert.notEqual(watcherNote(c, SESSION), null);
+
+  await run(["watch", "e", "1"], c);
+
+  const { meta } = readPhase(home, "e", 1);
+  assert.deepEqual(meta.prs, [{ url: PR, state: "merged", merged_at: NOW, session: SESSION }]);
+  assert.equal(meta.status, "shipped");
+  assert.equal(watcherNote(c, SESSION), null);
+  assert.equal(storeGit(home, ["status", "--porcelain"]), "");
+});
+
+test("a close without merge is saved before the watcher exits", async () => {
+  const home = setup();
+  const gh = fakeGh({}, {}, false, undefined, { [PR]: { ...BASE, state: "closed" } });
+  const c = ctx(home, { gh });
+
+  await run(["watch", "e", "1"], c);
+
+  const { meta } = readPhase(home, "e", 1);
+  assert.equal(meta.prs[0].state, "closed");
+  assert.equal(meta.status, "in-progress");
+  assert.equal(watcherNote(c, SESSION), null);
+});
+
+test("a late PR on a reviewed phase of a shipped epic is saved too", async () => {
+  const home = setup();
+  const phase = readPhase(home, "e", 1);
+  phase.meta.status = "reviewed";
+  writePhase(phase);
+  touchEpic(home, "e", NOW);
+  assert.equal(readEpic(home, "e").status, "shipped");
+  const gh = fakeGh({}, {}, false, undefined, { [PR]: { ...BASE, state: "merged", merged_at: NOW } });
+  const c = ctx(home, { gh });
+
+  await run(["watch", "e", "1"], c);
+
+  assert.equal(readPhase(home, "e", 1).meta.status, "reviewed");
+  assert.equal(watcherNote(c, SESSION), null);
+});
+
+test("another session's open PR stays open when this session's merge is saved", async () => {
+  const home = setup();
+  linkPrs(home, "e", 1, [PR2], NOW, OTHER);
+  const gh = fakeGh({}, {}, false, undefined, { [PR]: { ...BASE, state: "merged", merged_at: NOW } });
+
+  await run(["watch", "e", "1"], ctx(home, { gh }));
+
+  const { meta } = readPhase(home, "e", 1);
+  assert.deepEqual(meta.prs.map((pr) => pr.state), ["merged", "open"]);
+  assert.equal(meta.status, "in-progress");
 });

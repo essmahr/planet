@@ -46,5 +46,7 @@ Spec: `test/<file>.test.ts` "<test name>", red before the change.
 - <text> (<source>): points at <superpowers | CLAUDE.md | the repo>.
 ~~~
 
+A lesson tagged `planet-go` is about `skills/go/`.
+
 Under 1,000 words. One `###` per recurring group; the group heading is what
 later reviews match against, so keep it stable when the same group recurs.

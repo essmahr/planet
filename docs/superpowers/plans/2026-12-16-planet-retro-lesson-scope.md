@@ -219,7 +219,7 @@ Both arms get the skill plus its `retro-template.md`; the variant also gets `sco
 
 - [ ] **Step 1: Apply** the patch with `--include='skills/planet-feedback-review/*'`
 
-- [ ] **Step 2: Add the replay's two changes** to the skill by hand, on top of the patch: start from groups with a lesson newer than the last review and drop what the current skill covers; prove generality by naming a past epic outside the group's area and the phase it would have changed.
+- [ ] **Step 2: Add the replay's two changes** to the skill by hand, on top of the patch: start from groups with a lesson newer than the last review and drop what the current skill covers; prove generality by naming a past epic outside the group's area and the phase it would have changed. **Changed during the work:** the proof failed its test, so the rule is now two epics from different areas. See the note from Task 1.
 
 - [ ] **Step 3: Micro-test.** The report has four groups:
 

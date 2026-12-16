@@ -43,3 +43,16 @@ A rough reading, from the groups each edit's lessons landed in:
 - **Partly:** implement owns PR screenshots. Attaching them spans two epics; retaking them does not.
 - **Wait for a second epic:** narrow width with wrapping text, review the branch before the PR.
 - **Unclear:** run Verification suites before offering push. Two runs grouped it with formatting lessons, one left it out.
+
+## Follow-up: choosing what is general
+
+Tested on real lessons and the real list of epics, three sonnet runs each.
+
+| Rule | MCP-only "server logs" group held back |
+|---|---|
+| Name a past phase outside the area that the lesson would have changed | 0 of 3 |
+| Two epics from different areas | 3 of 3 |
+
+With the first rule the model picked a phase from its title alone, such as a bug repro, and called that proof. With the second, all three MCP-only groups were held back in every run, and "search PRs before changing code" passed in every run.
+
+"List a generated file only when git tracks it" was expected to pass and was held back in every run, because both of its epics work on the design system. That reading is fair, so the rule stays as it is.

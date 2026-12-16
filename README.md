@@ -45,7 +45,7 @@ security-settings  active  1/3     2 sso-cleanup      0         retro pending
 
 ### Retros & self-improvement loop
 
-When a phase ships, Planet compares the plan to what shipped, including every fix you made _after_ Claude finished. It proposes lessons, and the next phase plan reads them. Run `/planet:go review feedback` from this repo to turn lessons that recur across epics into edits to the skills themselves.
+When a phase ships, Planet compares the plan to what shipped, including every fix you made _after_ Claude finished. It writes the lessons down without asking you anything, and later phases of the epic use the ones that fit. Run `/planet:go review feedback` from this repo to turn lessons that recur across different kinds of epics into edits to the skills themselves.
 
 ## Skills
 

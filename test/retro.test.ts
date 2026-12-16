@@ -251,3 +251,15 @@ test("retro inputs include applied lessons from retros written before scopes", a
 
   assert.deepEqual((r.json as RetroInputs).prior_lessons, [{ phase: 1, scope: null, skill: "planet-phase-plan", text: "name the spec file" }]);
 });
+
+test("retro inputs include lessons from later phases that were reviewed first", async () => {
+  const home = setup();
+  newPhases(home, "e", [{ slug: "b", title: "B" }, { slug: "c", title: "C" }]);
+  const lesson = (phase: number, text: string) => `---\nphase: ${phase}\nlessons:\n  - text: ${text}\n    scope: repo\n---\nbody\n`;
+  writeRetro(home, "e", 2, lesson(2, "own"), NOW, null);
+  writeRetro(home, "e", 3, lesson(3, "from phase three"), NOW, null);
+
+  const r = await run(["retro", "inputs", "e", "2", "--json"], ctx(home, { gh: fakeGh({}, {}, true) }));
+
+  assert.deepEqual((r.json as RetroInputs).prior_lessons.map((l) => l.text), ["from phase three"]);
+});

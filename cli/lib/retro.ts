@@ -20,7 +20,7 @@ export interface RetroLesson {
   scope: LessonScope | null;
   skill: RetroSkill | null;
   apply: boolean | null;
-  /** The earlier phase of this epic whose lesson this one repeats; a repeat is evidence the skill text did not bind. */
+  /** The other phase of this epic whose lesson this one repeats; a repeat is evidence the skill text did not bind. */
   repeat_of?: number;
 }
 

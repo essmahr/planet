@@ -26,7 +26,7 @@ export interface RetroInputs {
   prompts: { ts: string; kind: "implementation" | "planning" | "review"; text: string }[];
   loop_commits: { sha: string; items: string[] }[];
 
-  /** Lessons later phases should see from this epic's earlier retros, so a recurring one is recorded as a repeat rather than reworded. */
+  /** Lessons later phases should see from this epic's other retros, so a recurring one is recorded as a repeat rather than reworded. */
   prior_lessons: EpicLesson[];
 }
 
@@ -72,7 +72,7 @@ export async function retroInputs(ctx: Ctx, epic: string, id: number): Promise<R
     loop_commits: events
       .filter((e) => e.kind === "feedback-commit")
       .map((e) => ({ sha: e.sha ?? "", items: (e.text ?? "").split(" ").filter((i) => i !== "") })),
-    prior_lessons: epicLessons(ctx.home, epic).filter((l) => l.phase < id),
+    prior_lessons: epicLessons(ctx.home, epic).filter((l) => l.phase !== id),
   };
 }
 

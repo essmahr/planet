@@ -5,7 +5,7 @@ user-invocable: false
 allowed-tools: Bash(planet *), Bash(git *), Bash(cp *)
 compatibility: Claude Code with the planet plugin loaded, run from the epic's repo. gh authenticated.
 metadata:
-  version: 0.7.0
+  version: 0.8.0
 ---
 
 # Planet: PR feedback
@@ -38,12 +38,12 @@ Input: `epic: <slug>`, `phase: <N>`, `event: <feedback|merged|closed|stopped>`, 
 9. **Watch.** Start `planet watch <slug> <N>` as a background Bash task (`run_in_background: true`), adding `--skip <key>` for each key this wake could not clear: `orphan:<url>` for a draft that would not drop, `<id>:do` or `<id>:weigh` for each signal on a PR skipped for a null worktree. Return `phase <N> feedback reported` and end the turn.
 10. **Reply.** Handle the user's reply to the report per `references/report.md` (Replies).
 11. **After a push.** Per pushed commit, take its sha from the log in `references/worktree.md` (Drafts), over the range just pushed: `planet phase event <slug> <N> feedback-commit '<space-separated signal ids>' --sha <sha>`, then `planet pr react <id> --add rocket --remove thumbs_up` for each of its signals. Then `references/worktree.md` (After the push).
-12. **merged.** `planet sync <slug> --force`. `planet pr feedback <slug> <N> --json`; take `head_ref` and `head_sha` from the merged entry in `prs`. Clean up per `references/worktree.md` (Merged or closed), and say how many unpushed drafts it discarded. With `retro: router`, restore the marker and return `phase <N> merged`. Else ask with AskUserQuestion: `Retro now`, `Retro later`. Now: `planet session step retro --phase <N>`, invoke `planet:planet-retro` with `epic`, `dir`, `phase`, and leave the marker on retro. Later: say retro is pending, and restore the marker. Return `phase <N> merged`.
+12. **merged.** `planet sync <slug> --force`. `planet pr feedback <slug> <N> --json`; take `head_ref` and `head_sha` from the merged entry in `prs`. Clean up per `references/worktree.md` (Merged or closed), and say how many drafts it discarded. With `retro: router`, restore the marker and return `phase <N> merged`. Else, when the phase is `shipped` and plan mode is off, do not ask: `planet session step retro --phase <N>`, invoke `planet:planet-retro` with `epic`, `dir`, `phase`. If not, name the open PRs or say retro is pending. Restore the marker; return `phase <N> merged`, or the retro's `re-cut: <why>`.
 13. **closed.** Clean up per `references/worktree.md` (Merged or closed, step 1 only). Say the PR closed unmerged and how many unpushed drafts it discarded. Restore the marker; return `phase <N> closed`.
 14. **stopped.** Say the watcher's reason. For `signal error (<message>)`, when `git fetch origin` or the worktree setup fixes it, do that and start the watcher as in step 9. Restore the marker; return `watcher stopped for phase <N>: <why>`.
 
 ## Troubleshooting
 
-- A `planet watch` exits with no invoke line (`already running`, `no PR owned by this session`): do nothing and say nothing.
-- No signal needs action: say so in one line, then run step 9.
-- A PR's `worktree` is null: no checkout of the phase's repo is known. Say so and skip that PR.
+- A `planet watch` exits with no invoke line (`already running`, `no PR owned by this session`): do and say nothing.
+- No signal needs action: say so, run step 9.
+- A PR's `worktree` is null: no checkout of the phase's repo is known. Say so; skip that PR.

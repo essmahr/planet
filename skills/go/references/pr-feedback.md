@@ -18,6 +18,6 @@ for phase N first and passes `epic: <slug>`, `dir: <epic.paths.dir>`, and `phase
 A merge seen by `planet sync` instead of a watcher ships the phase with its
 worktree and local branch still in place. So before dispatching retro for a
 phase with a non-empty `merged_prs`, invoke the skill with `event: merged` and
-`retro: router`. It cleans up, skips its retro question, and returns
+`retro: router`. It cleans up, skips its own retro, and returns
 `phase N merged`. That return does not end the turn: dispatch retro per step 7.
 The cleanup is safe to repeat, so do this on every such retro dispatch.

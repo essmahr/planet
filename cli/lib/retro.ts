@@ -114,12 +114,14 @@ export function writeRetro(home: string, epic: string, id: number, draft: string
   const o = asRecord(data, "retro frontmatter");
   if (Number(o.phase) !== id) throw new Error(`retro frontmatter phase must be ${id}`);
   const lessons = parseLessons(o.lessons, { requireScope: true });
+  const stored = listRetros(home, epic).find((r) => r.meta.phase === id);
+  const draftHead = typeof o.head_sha === "string" ? o.head_sha : null;
   const implemented = listEvents(home, epic, id).filter((e) => e.kind === "implemented" && e.sha);
   const meta: RetroMeta = {
     phase: id,
     prs: phase.meta.prs.map((p) => p.url),
     implemented_sha: implemented.length ? implemented[implemented.length - 1].sha : null,
-    head_sha: headSha ?? (typeof o.head_sha === "string" ? o.head_sha : null),
+    head_sha: headSha ?? draftHead ?? stored?.meta.head_sha ?? null,
     lessons,
     written: now,
   };

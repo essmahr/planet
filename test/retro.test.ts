@@ -226,6 +226,21 @@ test("correcting a scope keeps head_sha and the phase status", async () => {
   assert.doesNotMatch(lessons, /apply:|skill:|null/);
 });
 
+test("rewriting a retro from a draft without head_sha keeps the one already stored", async () => {
+  const home = setup();
+  const draft = join(tmpdir(), `retro-redraft-${Date.now()}.md`);
+  writeFileSync(draft, "---\nphase: 1\nlessons: []\n---\nbody\n");
+
+  await run(["retro", "write", "e", "1", "--file", draft, "--head", "h1"], ctx(home));
+  await run(["retro", "write", "e", "1", "--file", draft], ctx(home));
+
+  assert.equal(listRetros(home, "e")[0].meta.head_sha, "h1");
+
+  await run(["retro", "write", "e", "1", "--file", draft, "--head", "h2"], ctx(home));
+
+  assert.equal(listRetros(home, "e")[0].meta.head_sha, "h2");
+});
+
 test("retro inputs include applied lessons from retros written before scopes", async () => {
   const home = setup();
   newPhases(home, "e", [{ slug: "b", title: "B" }]);

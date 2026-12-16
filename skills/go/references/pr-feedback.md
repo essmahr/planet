@@ -11,7 +11,8 @@ for phase N first and passes `epic: <slug>`, `dir: <epic.paths.dir>`, and `phase
    - else non-empty `merged_prs`: `merged`.
    - else run `planet pr feedback <slug> <N> --json`. Empty `prs`: say no PR
      is linked to phase N, stop. Otherwise `closed`.
-3. Invoke the skill with that `event`. End the turn on its last line.
+3. Invoke the skill with that `event`. End the turn on its last line, except
+   `re-cut: <why>`, which goes to step 9.
 
 ## Merged cleanup before retro (step 7)
 

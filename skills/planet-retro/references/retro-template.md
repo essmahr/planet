@@ -1,7 +1,7 @@
 # Retro document
 
 Frontmatter is validated by `planet retro write`: `phase` must match, every
-lesson has `text`, `skill`, and `apply`. Everything else in the frontmatter is
+lesson has `text` and `scope`, and a `keep` has `skill`. Everything else in the frontmatter is
 filled by the CLI.
 
 ```
@@ -9,9 +9,9 @@ filled by the CLI.
 phase: <N>
 lessons:
   - text: <one sentence, what a skill should do differently>
-    skill: planet-phase-plan | planet-implement | planet-pr-feedback | planet-scoping | planet-phasing | planet-intake | planet-cli | not-planet
-    apply: true | false
-    repeat_of: <phase>   (only when it repeats an earlier applied lesson)
+    scope: keep | repo | none
+    skill: planet-phase-plan | planet-implement | planet-pr-feedback | planet-scoping | planet-phasing | planet-intake | planet-proposal | planet-retro | planet-go | planet-cli   (only for keep)
+    repeat_of: <phase>   (only when it repeats a prior lesson)
 ---
 # Retro: phase <N>, <title>
 
@@ -55,11 +55,11 @@ changed. Then planned files not changed, changed files not planned, commits
 added or dropped, each classed plan wrong, discovered, or scope changed.
 
 ## Lessons
-One line per lesson, matching the frontmatter: text, the skill, apply yes or
-no as answered, and "repeat of phase N, applied | not applied by the plan"
-when it repeats. "none" when nothing would change a skill.
+One line per lesson, matching the frontmatter: text, scope, the
+skill for a keep, the evidence, and "repeat of phase N, applied | not applied by the plan"
+when it repeats. "none" when there are no lessons.
 ```
 
 Under 600 words. A manual phase replaces Refinements, Review feedback, and Plan
-versus shipped with `## Outcome`: did Done means hold, what took longer or
-differed, in the user's words.
+versus shipped with `## Outcome`: what the events and prompts show against Done
+means and the Steps, or "no differences recorded".
